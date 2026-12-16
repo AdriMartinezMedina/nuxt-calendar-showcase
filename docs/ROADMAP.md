@@ -2,9 +2,28 @@
 
 Plan de mejoras de Nuxt Calendar en **utilidad**, **diseño** y **funcionalidad**. Respeta la [especificación](./ESPECIFICACION.md) y los [estándares](./ESTANDARES.md): cada elemento se cierra con tests unitarios y e2e, lint, typecheck y build en verde, y su entrada en [CHANGELOG.md](../CHANGELOG.md).
 
-> Última revisión: 2026-12-08 · Versión publicada: **1.0.2**
+> Última revisión: 2026-12-16 · Versión publicada: **1.1.5**
 
 Estados: ✅ hecho · 🟡 parcial (se indica lo que falta) · ⬜ pendiente.
+
+---
+
+## 0. Fase 0 – Homogeneización con el resto de proyectos (prioritaria)
+
+Antes de seguir con las fases de producto, el código se alinea con los [estándares comunes](./ESTANDARES.md) de todos
+mis proyectos. Auditoría del 2026-12-15: ~14.300 líneas de código, **3 % de líneas comentadas**, los 12 módulos de
+`server/services/` son funciones sueltas (ninguna clase), 297 tests unitarios y 76 e2e (bien cubierto).
+
+| Id | Tarea | Esfuerzo | Estado |
+| --- | --- | --- | --- |
+| F0.1 | **Servicios a clases**: `server/services/*.ts` → `CalendarService`, `EventService`, `ShiftService`, `AvailabilityService`, `PollService`… con la BD (Drizzle) inyectada por constructor y una instancia por petición o compartida. Los handlers mantienen el contrato de la API | L | ⬜ |
+| F0.2 | **Comentarios**: cabecera de propósito en cada archivo de `server/` y `shared/`, JSDoc en cada exportación y el porqué de las reglas (privacidad, DST, ocurrencias virtuales) | M | ⬜ |
+| F0.3 | **Tests de las clases**: unitarios con dependencias simuladas además de los de PGlite real; ningún test existente se borra | M | ⬜ |
+| F0.4 | **e2e en CI** (antes A3): Playwright en GitHub Actions sobre la build | S | ⬜ |
+| F0.5 | Documentación para IA y escaparate: `AGENTS.md`, `docs/ESTANDARES.md` común, `scripts/sync-showcase.mjs` | S | ✅ |
+
+Criterio de cierre: lint, typecheck, unitarios, e2e y build en verde, y la cobertura de `server/services` igual o mayor
+que antes del cambio.
 
 ---
 

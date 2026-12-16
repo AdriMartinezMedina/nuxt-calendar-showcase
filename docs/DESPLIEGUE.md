@@ -76,7 +76,7 @@ Requiere una cuenta de Apple Developer de pago:
 2. En el Services ID configura el dominio y la URL de retorno `https://<dominio>/api/auth/apple`.
 3. Crea una **Key** con *Sign in with Apple*, descarga el `.p8` y anota su Key ID (`NUXT_OAUTH_APPLE_KEY_ID`) y tu Team ID (`NUXT_OAUTH_APPLE_TEAM_ID`).
 4. Copia el contenido del `.p8` en `NUXT_OAUTH_APPLE_PRIVATE_KEY`. Vale tal cual, con saltos de línea, o en una sola línea con `\n` en su lugar.
-5. Define `NUXT_OAUTH_APPLE_REDIRECT_URL` con la **misma** URL de retorno del paso 2 (p. ej. `https://nuxt-calendar-indol.vercel.app/api/auth/apple`). Es obligatoria: al cambiar el código por el token, nuxt-auth-utils envía a Apple esta variable como `redirect_uri` y no la deduce de la petición; si falta o no coincide carácter a carácter con la registrada, Apple responde `invalid_grant` y el inicio de sesión falla al volver.
+5. Define `NUXT_OAUTH_APPLE_REDIRECT_URL` con la **misma** URL de retorno del paso 2 (p. ej. `https://calendar.adrianmartinezmedina.dev/api/auth/apple`). Es obligatoria: al cambiar el código por el token, nuxt-auth-utils envía a Apple esta variable como `redirect_uri` y no la deduce de la petición; si falta o no coincide carácter a carácter con la registrada, Apple responde `invalid_grant` y el inicio de sesión falla al volver.
 
 El botón «Continuar con Apple» solo aparece si `NUXT_OAUTH_APPLE_CLIENT_ID` está definida en el build: tras añadir las variables hay que volver a desplegar. Apple no funciona en `localhost`: pruébalo en un dominio con HTTPS.
 
