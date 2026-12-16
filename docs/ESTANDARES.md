@@ -1,36 +1,76 @@
-# Estándares del proyecto
+# Estándares de código
 
-Reglas de obligado cumplimiento para todo lo que se implemente en Nuxt Calendar. Complementan a la [especificación](./ESPECIFICACION.md) y prevalecen sobre él en caso de conflicto.
+Reglas comunes a todos mis proyectos (Lumbre, Legato, Nuxt Calendar, CoachHub, Travel Search, Tramuntana y el
+portfolio). Las secciones 1 a 6 son **idénticas en todos los repositorios**: si cambian, se cambian en todos. Lo
+específico de cada proyecto va en la sección 7 (si la hay), en `AGENTS.md` y en el resto de `docs/`.
 
-## 1. Testing obligatorio
+## 1. Diseño: orientado a objetos donde aporta
 
-- **Toda funcionalidad nueva o modificada lleva tests unitarios (Vitest) y tests e2e (Playwright)**. Sin ambos, no está terminada.
-- Unitarios: lógica de dominio, utilidades, composables, validaciones, permisos y handlers de servidor. Cubren casos límite y de error, no solo el camino feliz.
-- E2E: cada flujo de usuario nuevo, incluidos los estados de error y la vista móvil.
-- Los bugs corregidos añaden primero un test que los reproduzca.
-- Un hito solo se cierra con lint, typecheck, tests unitarios, e2e y build en verde.
-- Ubicación: `tests/unit/**` y `tests/e2e/**`, reflejando la estructura del código.
+- **Dominio y servicios en clases.** La lógica de negocio (reglas, cálculos, validaciones entre campos, acceso a
+  datos, integraciones externas) vive en clases con una responsabilidad clara: `XxxService`, `XxxRepository`,
+  `XxxClient`, entidades y _value objects_. Dependencias por constructor, para poder sustituirlas en los tests.
+- **Interfaz de usuario según el framework.** Componentes de Vue/React, _composables_ y _hooks_ son funciones: es la
+  forma idiomática y no se convierten en clases. Lo que hacen es **delegar** en el dominio, no contener reglas.
+- **Handlers finos.** Una ruta de API (Nitro, Next.js, Spring) valida la entrada, comprueba permisos, llama a un
+  servicio y da forma a la respuesta. Nada más.
+- **Composición antes que herencia.** Herencia solo para jerarquías reales (p. ej. errores de dominio).
+- **Una sola forma de hacer cada cosa.** Antes de crear algo, se reutiliza o se extiende lo que ya existe.
+- **Tipos estrictos.** TypeScript `strict` sin `any` injustificado; en Java, _records_ para datos inmutables.
 
-## 2. Calidad profesional
+## 2. Comentarios
 
-- TypeScript estricto, sin `any` injustificado ni código muerto.
-- Toda entrada externa se valida con Zod; la autorización se comprueba en cada ruta de servidor.
-- Gestión de errores explícita: mensajes claros al usuario, códigos HTTP correctos, sin filtrar detalles internos.
-- Todos los estados de UI contemplados: carga, vacío, error y éxito.
-- Accesibilidad (WCAG AA): teclado, foco visible, ARIA, contraste, etiquetas en formularios.
-- Seguridad y privacidad según la especificación (sin secretos en el repo, sin filtrar datos privados desde la API).
-- Rendimiento: cargas por rango, sin consultas N+1, sin dependencias innecesarias.
-- Textos siempre vía i18n (es por defecto), nunca literales en componentes.
-- Commits convencionales y cambios pequeños y acotados.
+- Cada archivo de lógica empieza con un comentario breve de **para qué existe**.
+- Cada clase y cada función pública exportada lleva JSDoc/Javadoc de una o dos líneas: qué hace y, si no es obvio,
+  qué devuelve o cuándo falla.
+- Dentro del código se comenta el **porqué**: reglas de negocio, decisiones no evidentes, límites de servicios
+  externos, _workarounds_ (con el enlace al problema si existe).
+- **No** se comenta lo obvio (`// incrementa el contador`), ni se deja código comentado: para eso está Git.
+- Idioma: español, como el resto de la documentación.
 
-## 3. Full responsive
+## 3. Tests: unitarios y e2e, siempre los dos
+
+- **Toda funcionalidad nueva o modificada lleva tests unitarios y e2e.** Sin ambos no está terminada.
+- **Unitarios** (Vitest, `node:test` o JUnit): servicios y dominio, utilidades, validaciones y permisos. Cubren casos
+  límite y de error, no solo el camino feliz.
+- **E2E** (Playwright o, en APIs, pruebas de integración HTTP de la aplicación completa): cada flujo de usuario,
+  incluidos errores y al menos un viewport móvil y uno de escritorio.
+- Un bug corregido añade primero el test que lo reproduce.
+- Los tests no dependen de internet ni de servicios de pago: se simulan (servidores HTTP falsos, BD en memoria).
+- Cada archivo de test usa sus propios recursos (puerto, BD) para poder ejecutarse en paralelo.
+
+## 4. Calidad
+
+- Toda entrada externa se valida (Zod, Bean Validation); la autorización se comprueba en cada ruta de servidor.
+- Errores explícitos: mensajes claros al usuario, códigos HTTP correctos, sin filtrar detalles internos.
+- Estados de UI completos: carga, vacío, error y éxito.
+- Accesibilidad WCAG AA y diseño _mobile-first_ (de 320 px a escritorio, sin scroll horizontal).
+- Sin secretos en el repositorio: variables de entorno documentadas en `.env.example` y en `docs/TECNOLOGIAS.md`.
+- Textos de la interfaz vía i18n cuando el proyecto es multiidioma.
+
+## 5. Coste cero por encima del plan
+
+- Producción en **Vercel** (equipo `amm-devs`, plan Pro) bajo `adrianmartinezmedina.dev`; solo despliega `master`.
+- Nada de crons frecuentes, _polling_ ni procesos que mantengan instancias despiertas sin tráfico.
+- Servicios externos solo en su plan gratuito; si un cambio puede superarlo, se documenta antes de hacerlo.
+
+## 6. Definición de "hecho"
+
+1. Implementado según las secciones 1 a 5.
+2. Tests unitarios y e2e añadidos y en verde.
+3. Lint, typecheck (o compilación) y build en verde.
+4. Probado en móvil y escritorio si tiene interfaz.
+5. Documentación actualizada: `AGENTS.md`, `docs/` y `docs/ROADMAP.md` (marcar lo terminado).
+
+## 7. Específico de Nuxt Calendar
+
+### Full responsive
 
 - Diseño **mobile-first**; todas las pantallas funcionan desde 320 px hasta escritorio ancho.
 - Sin scroll horizontal inesperado; objetivos táctiles de al menos 44 px.
 - Los e2e verifican como mínimo un viewport móvil y uno de escritorio.
 - Se usan los breakpoints de Tailwind, nunca anchos fijos en píxeles.
 
-## 4. Homogeneidad y estructura
+### Homogeneidad y estructura
 
 - **Una sola forma de hacer cada cosa.** Antes de crear algo nuevo, se reutiliza o se extiende lo existente.
 - Layouts y páginas comparten estructura: cabecera, contenido, acciones y estados siguen el mismo patrón.
@@ -43,11 +83,3 @@ Reglas de obligado cumplimiento para todo lo que se implemente en Nuxt Calendar.
   - Tests con el mismo nombre que el archivo que cubren.
 - Estructura de carpetas: `app/{pages,components,composables,layouts,utils}`, `server/{api,db,utils}`, `shared/` para tipos y esquemas Zod compartidos.
 - Las respuestas de la API y los errores tienen un formato único.
-
-## 5. Definición de "hecho" por tarea
-
-1. Implementado siguiendo las secciones 2 a 4.
-2. Tests unitarios y e2e añadidos y en verde.
-3. Lint, typecheck y build en verde.
-4. Probado en móvil y escritorio.
-5. README y documentación actualizados si procede.

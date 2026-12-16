@@ -36,3 +36,26 @@
 | **GitHub Actions**                         | CI: lint, typecheck, tests unitarios y build en cada push                 |
 | **Docker**                                 | `Dockerfile` (producción fuera de Vercel)                                 |
 | **Vercel** (Nuxt nativo, Fluid compute)    | Hosting de la instancia en uso                                            |
+
+## Instalación y configuración
+
+**Requisitos**: Node 22+ y npm. Nada más para desarrollar: la BD es PGlite (Postgres en WASM) dentro de `.data/`.
+Para los e2e, una vez: `npx playwright install chromium`.
+
+```bash
+npm install                # instala, prepara Nuxt y activa el hook de Git (.githooks)
+cp .env.example .env       # Windows: copy .env.example .env
+npm run dev                # http://localhost:3000 (migra al arrancar)
+```
+
+| Variable                                  | Para qué                                                         | Local      |
+| ----------------------------------------- | ---------------------------------------------------------------- | ---------- |
+| `DATABASE_URL`                            | Postgres real (`postgres://…`). Vacía = PGlite en `.data/pglite` | vacía      |
+| `DATABASE_URL_UNPOOLED`                   | Conexión directa para migraciones (Neon)                         | vacía      |
+| `NUXT_APP_SECRET`                         | Sella la cookie de sesión (32+ caracteres)                       | cualquiera |
+| `NUXT_OAUTH_GOOGLE_CLIENT_ID` / `_SECRET` | Acceso con Google (opcional)                                     | vacías     |
+| `NUXT_OAUTH_APPLE_*`                      | Acceso con Apple (opcional; ver `.env.example`)                  | vacías     |
+| `NUXT_PUBLIC_DEMO`                        | Muestra credenciales de prueba en `/login`                       | vacía      |
+| `NUXT_ADMIN_EMAILS`                       | Administradores de la instancia (`/admin`)                       | opcional   |
+
+Producción (Vercel + Neon): [DESPLIEGUE.md](./DESPLIEGUE.md).
