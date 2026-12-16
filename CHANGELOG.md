@@ -4,6 +4,12 @@ Registro de cambios por hito. Formato basado en [Keep a Changelog](https://keepa
 
 ## [Sin publicar]
 
+## [1.1.5] – 2026-12-16
+
+#### Corregido
+
+- Controles nativos (fechas, horas, desplegables) coherentes con el tema en Android: `<html>` declara `color-scheme` según el tema elegido (Nuxt UI solo lo ponía en `<body>`), así Chrome y Samsung Internet no oscurecen la página por su cuenta.
+
 ## [1.1.4] – 2026-12-09
 
 #### Corregido
